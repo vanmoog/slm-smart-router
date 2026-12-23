@@ -1,0 +1,28 @@
+services:
+  router-api:
+    build: .
+    container_name: slm_smart_router_api
+    restart: unless-stopped
+    environment:
+      MOCK_MODELS: ${MOCK_MODELS:-true}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      FRONTIER_PROVIDER: ${FRONTIER_PROVIDER:-gemini}
+      FRONTIER_MODEL: ${FRONTIER_MODEL:-gemini-2.5-flash}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8000:8000"
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: slm_router_ollama
+    profiles: ["local-llm"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:
